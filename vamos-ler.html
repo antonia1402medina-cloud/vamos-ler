@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vamos Ler! — Iniciação à Leitura, 1.º Ano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EE;
+    --ink:#2E2450;
+    --sun:#FFC857;
+    --grass:#4E9F3D;
+    --sky:#4FB8E8;
+    --coral:#F1573F;
+    --card:#FFFFFF;
+    --shadow: 0 6px 0 rgba(46,36,80,0.15);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    background-image:
+      radial-gradient(circle at 10% 15%, rgba(79,184,232,0.10) 0, transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(255,200,87,0.16) 0, transparent 45%);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Baloo 2', sans-serif;}
+  button{font-family:inherit;}
+  button:focus-visible, .tile:focus-visible, .navcard:focus-visible{
+    outline:3px solid var(--coral);
+    outline-offset:3px;
+  }
+
+  /* ---------- Top bar ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 24px;
+    max-width:1000px;
+    margin:0 auto;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:1.5rem;
+    color:var(--ink);
+    cursor:pointer;
+    background:none;border:none;
+  }
+  .brand .dot{width:14px;height:14px;border-radius:50%;background:var(--coral);display:inline-block;}
+  .stars-badge{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);
+    border-radius:999px;
+    padding:8px 16px;
+    box-shadow:var(--shadow);
+    font-weight:800;
+    font-size:1rem;
+  }
+
+  main{max-width:1000px;margin:0 auto;padding:0 24px 60px;}
+
+  /* ---------- Home ---------- */
+  .hero{
+    text-align:center;
+    padding:20px 10px 30px;
+  }
+  .hero h1{
+    font-size:2.6rem;
+    margin:0 0 8px;
+    color:var(--ink);
+  }
+  .hero p{
+    font-size:1.15rem;
+    margin:0;
+    color:#5b5279;
+  }
+
+  /* Signature: syllable train that grows with progress */
+  .track-wrap{
+    margin:28px 0 36px;
+    overflow-x:auto;
+    padding:10px 4px 20px;
+  }
+  .track{
+    position:relative;
+    display:flex;
+    align-items:flex-end;
+    gap:6px;
+    min-height:90px;
+    padding-left:6px;
+  }
+  .rail{
+    position:absolute;
+    left:0;right:0;bottom:14px;
+    height:4px;
+    background:repeating-linear-gradient(90deg, var(--ink) 0 14px, transparent 14px 24px);
+    opacity:0.25;
+  }
+  .loco{
+    font-size:2.6rem;
+    z-index:2;
+    animation: chug 1.6s ease-in-out infinite;
+    transform-origin:bottom center;
+  }
+  .wagon{
+    width:44px;height:38px;
+    background:var(--sun);
+    border:3px solid var(--ink);
+    border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;
+    font-size:0.85rem;
+    flex:none;
+    box-shadow:0 4px 0 rgba(46,36,80,0.2);
+  }
+  .wagon:nth-child(odd){background:var(--sky);}
+  @keyframes chug{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-4px);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .loco{animation:none;}
+  }
+
+  /* Module navigation cards */
+  .nav-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:18px;
+    margin-top:10px;
+  }
+  @media (max-width:720px){
+    .nav-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  .navcard{
+    background:var(--card);
+    border:3px solid var(--ink);
+    border-radius:18px;
+    padding:22px 14px;
+    text-align:center;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:transform 0.15s ease;
+  }
+  .navcard:hover{transform:translateY(-4px);}
+  .navcard .icon{font-size:2.4rem;display:block;margin-bottom:8px;}
+  .navcard .label{font-family:'Baloo 2';font-weight:700;font-size:1.1rem;}
+  .navcard .sub{font-size:0.85rem;color:#5b5279;margin-top:2px;}
+  .navcard.c1{border-color:var(--coral);}
+  .navcard.c2{border-color:var(--sky);}
+  .navcard.c3{border-color:var(--grass);}
+  .navcard.c4{border-color:#9B59B6;}
+
+  /* ---------- Shared screen chrome ---------- */
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .back-btn{
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-radius:999px;
+    padding:8px 18px;
+    font-weight:700;
+    cursor:pointer;
+    margin-bottom:18px;
+  }
+  .screen h2{font-size:1.9rem;margin:0 0 6px;}
+  .screen .instructions{color:#5b5279;margin:0 0 22px;font-size:1.05rem;}
+
+  /* ---------- Alfabeto ---------- */
+  .letter-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:14px;
+  }
+  @media (max-width:640px){.letter-grid{grid-template-columns:repeat(4,1fr);}}
+  .tile{
+    aspect-ratio:1;
+    border-radius:16px;
+    border:none;
+    font-family:'Baloo 2';
+    font-weight:800;
+    font-size:1.8rem;
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,0.18);
+  }
+  .tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,0.18);}
+  .tile.vowel{background:var(--coral);}
+  .tile.consonant{background:var(--sky);}
+  .legend{margin-top:18px;display:flex;gap:20px;font-weight:700;font-size:0.95rem;}
+  .legend span{display:inline-flex;align-items:center;gap:8px;}
+  .swatch{width:16px;height:16px;border-radius:4px;display:inline-block;}
+
+  /* ---------- Sílabas ---------- */
+  .syll-picker{display:flex;gap:30px;flex-wrap:wrap;margin-bottom:24px;}
+  .picker-col h3{margin:0 0 10px;font-size:1.1rem;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:10px;max-width:420px;}
+  .chip{
+    border:none;border-radius:12px;padding:10px 16px;
+    font-family:'Baloo 2';font-weight:700;font-size:1.1rem;color:#fff;
+    cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,0.18);
+  }
+  .chip.cons{background:var(--sky);}
+  .chip.vow{background:var(--coral);}
+  .chip.selected{outline:3px solid var(--ink);outline-offset:2px;}
+  .syll-result{
+    background:var(--card);
+    border:3px dashed var(--ink);
+    border-radius:18px;
+    padding:26px;
+    text-align:center;
+    font-family:'Baloo 2';
+    font-size:2.4rem;
+    font-weight:800;
+    min-height:100px;
+    display:flex;align-items:center;justify-content:center;
+    gap:16px;
+  }
+  .say-btn{
+    background:var(--grass);color:#fff;border:none;border-radius:999px;
+    padding:10px 20px;font-weight:700;font-size:1rem;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.18);
+  }
+
+  /* ---------- Palavras ---------- */
+  .word-stage{
+    background:var(--card);border-radius:20px;padding:26px;box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .word-emoji{font-size:4.5rem;margin-bottom:10px;}
+  .word-slots{
+    display:flex;justify-content:center;gap:10px;margin:18px 0 26px;flex-wrap:wrap;
+  }
+  .slot{
+    min-width:70px;height:56px;border:3px solid var(--ink);border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2';font-weight:800;font-size:1.4rem;
+    background:#fff;
+  }
+  .slot.filled{background:var(--sun);}
+  .syll-bank{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;}
+  .syll-tile{
+    background:var(--sky);border:none;border-radius:12px;padding:12px 20px;
+    font-family:'Baloo 2';font-weight:800;font-size:1.3rem;color:#fff;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.18);
+  }
+  .syll-tile:disabled{opacity:0.35;cursor:default;}
+  .word-controls{display:flex;justify-content:center;gap:12px;margin-top:6px;}
+  .ctrl-btn{
+    border:none;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.18);
+  }
+  .ctrl-btn.next{background:var(--coral);color:#fff;}
+  .ctrl-btn.reset{background:#eee;color:var(--ink);}
+  .feedback{min-height:34px;font-weight:800;font-size:1.2rem;margin-top:10px;}
+  .word-progress{margin-top:16px;font-weight:700;color:#5b5279;}
+
+  /* ---------- Frases ---------- */
+  .sentence-card{
+    background:var(--card);border-radius:20px;padding:30px;box-shadow:var(--shadow);
+    text-align:center;margin-bottom:20px;
+  }
+  .sentence-text{font-family:'Baloo 2';font-size:1.9rem;font-weight:700;line-height:1.6;}
+  .sentence-text span{padding:2px 4px;border-radius:6px;}
+  .sentence-text span.reading{background:var(--sun);}
+  .sentence-nav{display:flex;justify-content:center;gap:14px;margin-top:10px;}
+  .read-btn{
+    background:var(--grass);color:#fff;border:none;border-radius:999px;
+    padding:12px 26px;font-weight:800;font-size:1.05rem;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.18);
+  }
+  .done-btn{
+    background:var(--coral);color:#fff;border:none;border-radius:999px;
+    padding:12px 26px;font-weight:800;font-size:1.05rem;cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.18);
+  }
+  .arrow-btn{
+    background:#eee;border:none;border-radius:999px;width:44px;height:44px;
+    font-size:1.2rem;cursor:pointer;
+  }
+  .sentence-counter{color:#5b5279;font-weight:700;margin-bottom:8px;}
+
+  footer{text-align:center;color:#8a82a3;font-size:0.85rem;padding:20px 0 40px;}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="brand" onclick="goHome()"><span class="dot"></span> Vamos Ler!</button>
+  <div class="stars-badge">⭐ <span id="starCount">0</span> / 20</div>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <h1>Vamos Ler!</h1>
+      <p>Um comboio de sons, sílabas e palavras — para a turma do 1.º ano.</p>
+    </div>
+
+    <div class="track-wrap">
+      <div class="track" id="train">
+        <div class="rail"></div>
+        <div class="loco">🚂</div>
+      </div>
+    </div>
+
+    <div class="nav-grid">
+      <div class="navcard c1" tabindex="0" role="button" onclick="showScreen('alfabeto')">
+        <span class="icon">🔤</span>
+        <div class="label">Alfabeto</div>
+        <div class="sub">Ouvir e reconhecer letras</div>
+      </div>
+      <div class="navcard c2" tabindex="0" role="button" onclick="showScreen('silabas')">
+        <span class="icon">🧩</span>
+        <div class="label">Sílabas</div>
+        <div class="sub">Juntar consoante + vogal</div>
+      </div>
+      <div class="navcard c3" tabindex="0" role="button" onclick="showScreen('palavras')">
+        <span class="icon">🐭</span>
+        <div class="label">Palavras</div>
+        <div class="sub">Construir palavras com sílabas</div>
+      </div>
+      <div class="navcard c4" tabindex="0" role="button" onclick="showScreen('frases')">
+        <span class="icon">📖</span>
+        <div class="label">Frases</div>
+        <div class="sub">Ler frases simples</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALFABETO -->
+  <section id="screen-alfabeto" class="screen">
+    <button class="back-btn" onclick="goHome()">← Voltar</button>
+    <h2>Alfabeto</h2>
+    <p class="instructions">Toca numa letra para ouvir o seu som.</p>
+    <div class="letter-grid" id="letterGrid"></div>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--coral)"></i> Vogal</span>
+      <span><i class="swatch" style="background:var(--sky)"></i> Consoante</span>
+    </div>
+  </section>
+
+  <!-- SILABAS -->
+  <section id="screen-silabas" class="screen">
+    <button class="back-btn" onclick="goHome()">← Voltar</button>
+    <h2>Sílabas</h2>
+    <p class="instructions">Escolhe uma consoante e uma vogal para formar uma sílaba.</p>
+    <div class="syll-picker">
+      <div class="picker-col">
+        <h3>Consoante</h3>
+        <div class="chip-row" id="consRow"></div>
+      </div>
+      <div class="picker-col">
+        <h3>Vogal</h3>
+        <div class="chip-row" id="vowRow"></div>
+      </div>
+    </div>
+    <div class="syll-result">
+      <span id="syllOutput">?</span>
+      <button class="say-btn" id="syllSayBtn" onclick="saySyllable()">🔊 Ouvir</button>
+    </div>
+  </section>
+
+  <!-- PALAVRAS -->
+  <section id="screen-palavras" class="screen">
+    <button class="back-btn" onclick="goHome()">← Voltar</button>
+    <h2>Palavras</h2>
+    <p class="instructions">Toca nas sílabas pela ordem certa para formar a palavra da imagem.</p>
+    <div class="word-stage">
+      <div class="word-emoji" id="wordEmoji">🦆</div>
+      <div class="word-slots" id="wordSlots"></div>
+      <div class="syll-bank" id="syllBank"></div>
+      <div class="feedback" id="wordFeedback"></div>
+      <div class="word-controls">
+        <button class="ctrl-btn reset" onclick="resetWord()">↺ Repetir</button>
+        <button class="ctrl-btn next" onclick="nextWord()">Palavra seguinte →</button>
+      </div>
+      <div class="word-progress" id="wordProgress"></div>
+    </div>
+  </section>
+
+  <!-- FRASES -->
+  <section id="screen-frases" class="screen">
+    <button class="back-btn" onclick="goHome()">← Voltar</button>
+    <h2>Frases</h2>
+    <p class="instructions">Ouve a frase com atenção e depois lê em voz alta para a turma.</p>
+    <div class="sentence-counter" id="sentCounter"></div>
+    <div class="sentence-card">
+      <div class="sentence-text" id="sentenceText"></div>
+      <div class="sentence-nav">
+        <button class="arrow-btn" onclick="prevSentence()">←</button>
+        <button class="read-btn" onclick="readSentence()">🔊 Ouvir frase</button>
+        <button class="done-btn" onclick="markSentenceDone()">✓ Já sei ler</button>
+        <button class="arrow-btn" onclick="nextSentence()">→</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Feito para apoiar a iniciação à leitura no 1.º ano · o progresso reinicia ao atualizar a página</footer>
+
+<script>
+/* ---------------- State ---------------- */
+let stars = 0;
+const totalStars = 20; // 12 palavras + 8 frases
+const completedWords = new Set();
+const completedSentences = new Set();
+
+function updateStars(){
+  document.getElementById('starCount').textContent = stars;
+  const train = document.getElementById('train');
+  // remove old wagons
+  train.querySelectorAll('.wagon').forEach(w=>w.remove());
+  for(let i=0;i<stars;i++){
+    const w = document.createElement('div');
+    w.className='wagon';
+    w.textContent='★';
+    train.appendChild(w);
+  }
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function goHome(){ showScreen('home'); }
+
+/* ---------------- Speech ---------------- */
+let ptVoice = null;
+function loadVoice(){
+  const voices = speechSynthesis.getVoices();
+  ptVoice = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('pt')) || null;
+}
+if('speechSynthesis' in window){
+  loadVoice();
+  speechSynthesis.onvoiceschanged = loadVoice;
+}
+function speak(text, onBoundary){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if(ptVoice) u.voice = ptVoice;
+  u.lang = ptVoice ? ptVoice.lang : 'pt-PT';
+  u.rate = 0.85;
+  if(onBoundary) u.onboundary = onBoundary;
+  speechSynthesis.speak(u);
+}
+
+/* ---------------- Alfabeto ---------------- */
+const alphabet = [
+  ['a','vogal'],['b','consoante'],['c','consoante'],['d','consoante'],['e','vogal'],
+  ['f','consoante'],['g','consoante'],['h','consoante'],['i','vogal'],['j','consoante'],
+  ['l','consoante'],['m','consoante'],['n','consoante'],['o','vogal'],['p','consoante'],
+  ['q','consoante'],['r','consoante'],['s','consoante'],['t','consoante'],['u','vogal'],
+  ['v','consoante'],['x','consoante'],['z','consoante']
+];
+const letterGrid = document.getElementById('letterGrid');
+alphabet.forEach(([ch,type])=>{
+  const btn = document.createElement('button');
+  btn.className = 'tile ' + (type==='vogal'?'vowel':'consonant');
+  btn.textContent = ch.toUpperCase();
+  btn.setAttribute('aria-label', 'Letra ' + ch);
+  btn.onclick = ()=> speak(ch);
+  letterGrid.appendChild(btn);
+});
+
+/* ---------------- Sílabas ---------------- */
+const pedagogicalConsonants = ['p','t','l','d','m','v','f','b','n','r','g','j','c','s','z'];
+const vowels = ['a','e','i','o','u'];
+let selCons = null, selVow = null;
+
+const consRow = document.getElementById('consRow');
+pedagogicalConsonants.forEach(c=>{
+  const chip = document.createElement('button');
+  chip.className='chip cons';
+  chip.textContent = c.toUpperCase();
+  chip.onclick = ()=>{
+    consRow.querySelectorAll('.chip').forEach(x=>x.classList.remove('selected'));
+    chip.classList.add('selected');
+    selCons = c;
+    updateSyllable();
+  };
+  consRow.appendChild(chip);
+});
+const vowRow = document.getElementById('vowRow');
+vowels.forEach(v=>{
+  const chip = document.createElement('button');
+  chip.className='chip vow';
+  chip.textContent = v.toUpperCase();
+  chip.onclick = ()=>{
+    vowRow.querySelectorAll('.chip').forEach(x=>x.classList.remove('selected'));
+    chip.classList.add('selected');
+    selVow = v;
+    updateSyllable();
+  };
+  vowRow.appendChild(chip);
+});
+function updateSyllable(){
+  const out = document.getElementById('syllOutput');
+  if(selCons && selVow){
+    out.textContent = (selCons+selVow).toUpperCase();
+  } else if(selCons){
+    out.textContent = selCons.toUpperCase() + ' _';
+  } else if(selVow){
+    out.textContent = '_ ' + selVow.toUpperCase();
+  } else {
+    out.textContent = '?';
+  }
+}
+function saySyllable(){
+  if(selCons && selVow) speak(selCons+selVow);
+  else if(selVow) speak(selVow);
+  else if(selCons) speak(selCons);
+}
+
+/* ---------------- Palavras ---------------- */
+const wordList = [
+  {word:'pato', syl:['pa','to'], emoji:'🦆'},
+  {word:'bola', syl:['bo','la'], emoji:'⚽'},
+  {word:'dado', syl:['da','do'], emoji:'🎲'},
+  {word:'luva', syl:['lu','va'], emoji:'🧤'},
+  {word:'lua', syl:['lu','a'], emoji:'🌙'},
+  {word:'vela', syl:['ve','la'], emoji:'🕯️'},
+  {word:'nave', syl:['na','ve'], emoji:'🚀'},
+  {word:'rato', syl:['ra','to'], emoji:'🐭'},
+  {word:'fita', syl:['fi','ta'], emoji:'🎀'},
+  {word:'pipa', syl:['pi','pa'], emoji:'🪁'},
+  {word:'mapa', syl:['ma','pa'], emoji:'🗺️'},
+  {word:'lobo', syl:['lo','bo'], emoji:'🐺'}
+];
+let wordIndex = 0;
+let placed = [];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function loadWord(){
+  const w = wordList[wordIndex];
+  placed = [];
+  document.getElementById('wordEmoji').textContent = w.emoji;
+  document.getElementById('wordFeedback').textContent = '';
+
+  const slots = document.getElementById('wordSlots');
+  slots.innerHTML = '';
+  w.syl.forEach(()=>{
+    const s = document.createElement('div');
+    s.className = 'slot';
+    slots.appendChild(s);
+  });
+
+  const bank = document.getElementById('syllBank');
+  bank.innerHTML = '';
+  shuffle(w.syl).forEach(syl=>{
+    const btn = document.createElement('button');
+    btn.className = 'syll-tile';
+    btn.textContent = syl;
+    btn.onclick = ()=> placeSyllable(syl, btn);
+    bank.appendChild(btn);
+  });
+
+  document.getElementById('wordProgress').textContent =
+    'Palavra ' + (wordIndex+1) + ' de ' + wordList.length + ' · concluídas: ' + completedWords.size;
+}
+
+function placeSyllable(syl, btn){
+  if(btn.disabled) return;
+  const w = wordList[wordIndex];
+  const slots = document.querySelectorAll('#wordSlots .slot');
+  const nextEmpty = [...slots].find(s=>!s.classList.contains('filled'));
+  if(!nextEmpty) return;
+  nextEmpty.textContent = syl;
+  nextEmpty.classList.add('filled');
+  btn.disabled = true;
+  placed.push(syl);
+
+  if(placed.length === w.syl.length){
+    const built = placed.join('');
+    const feedback = document.getElementById('wordFeedback');
+    if(built === w.word){
+      feedback.textContent = '✓ Muito bem! ' + w.word.toUpperCase();
+      feedback.style.color = 'var(--grass)';
+      speak(w.word);
+      if(!completedWords.has(wordIndex)){
+        completedWords.add(wordIndex);
+        stars++;
+        updateStars();
+      }
+      document.getElementById('wordProgress').textContent =
+        'Palavra ' + (wordIndex+1) + ' de ' + wordList.length + ' · concluídas: ' + completedWords.size;
+    } else {
+      feedback.textContent = 'Quase! Tenta outra vez.';
+      feedback.style.color = 'var(--coral)';
+    }
+  }
+}
+function resetWord(){ loadWord(); }
+function nextWord(){
+  wordIndex = (wordIndex+1) % wordList.length;
+  loadWord();
+}
+
+/* ---------------- Frases ---------------- */
+const sentences = [
+  'O pato nada.',
+  'A bola é minha.',
+  'O rato come.',
+  'A lua é bonita.',
+  'A Ana tem uma pipa.',
+  'O bebé dorme.',
+  'O lobo uiva.',
+  'A vela apaga-se.'
+];
+let sentIndex = 0;
+
+function loadSentence(){
+  const s = sentences[sentIndex];
+  const words = s.split(' ');
+  const container = document.getElementById('sentenceText');
+  container.innerHTML = words.map((w,i)=>'<span data-i="'+i+'">'+w+'</span>').join(' ');
+  document.getElementById('sentCounter').textContent =
+    'Frase ' + (sentIndex+1) + ' de ' + sentences.length + ' · lidas: ' + completedSentences.size;
+}
+function readSentence(){
+  const s = sentences[sentIndex];
+  const spans = document.querySelectorAll('#sentenceText span');
+  spans.forEach(sp=>sp.classList.remove('reading'));
+  speak(s, (e)=>{
+    if(e.name === 'word'){
+      const upTo = s.slice(0, e.charIndex).trim();
+      const idx = upTo.length ? upTo.split(' ').length : 0;
+      spans.forEach(sp=>sp.classList.remove('reading'));
+      if(spans[idx]) spans[idx].classList.add('reading');
+    }
+  });
+}
+function markSentenceDone(){
+  if(!completedSentences.has(sentIndex)){
+    completedSentences.add(sentIndex);
+    stars++;
+    updateStars();
+  }
+  document.getElementById('sentCounter').textContent =
+    'Frase ' + (sentIndex+1) + ' de ' + sentences.length + ' · lidas: ' + completedSentences.size;
+}
+function prevSentence(){
+  sentIndex = (sentIndex-1+sentences.length) % sentences.length;
+  loadSentence();
+}
+function nextSentence(){
+  sentIndex = (sentIndex+1) % sentences.length;
+  loadSentence();
+}
+
+/* ---------------- Init ---------------- */
+updateStars();
+loadWord();
+loadSentence();
+</script>
+
+</body>
+</html>
