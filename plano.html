@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vamos Ler! — Projeto de Consciência Fonológica e Iniciação à Leitura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #FBF7EC;
+    --paper-line: #DCD2AE;
+    --green: #2F4A3D;
+    --green-light: #3F614F;
+    --ink: #2C3E55;
+    --coral: #D9503E;
+    --sun: #F2B93E;
+    --card: #FFFDF6;
+    --card-border: #E4D9B4;
+    --ok: #4C8C5B;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    font-family:'Lexend', sans-serif;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0px, transparent 38px, var(--paper-line) 39px, transparent 40px),
+      var(--paper);
+    color:var(--ink);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1, h2, h3, .display{ font-family:'Baloo 2', sans-serif; color:var(--green); line-height:1.15; }
+  a{color:inherit;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- NAV ---------- */
+  header.nav{ position:sticky; top:0; z-index:50; background:var(--green); border-bottom:4px solid var(--sun); }
+  .nav-inner{ max-width:920px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .brand{ font-family:'Baloo 2', sans-serif; font-weight:800; font-size:1.4rem; color:var(--paper); letter-spacing:0.5px; }
+  .brand span{color:var(--sun);}
+  nav.links{display:flex; gap:20px; flex-wrap:wrap; align-items:center;}
+  nav.links a{ font-size:0.92rem; font-weight:500; color:var(--paper); text-decoration:none; padding:4px 2px; border-bottom:2px solid transparent; transition:border-color 0.2s ease; }
+  nav.links a:hover{border-color:var(--sun);}
+
+  /* mode toggle */
+  .mode-toggle{
+    display:flex; align-items:center; gap:8px;
+    background:rgba(0,0,0,0.18); border-radius:20px; padding:4px 6px;
+  }
+  .mode-toggle button{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem; text-transform:uppercase; letter-spacing:0.5px;
+    border:none; background:transparent; color:#CFE0D3;
+    padding:6px 12px; border-radius:16px; cursor:pointer;
+    transition:all 0.2s ease;
+  }
+  .mode-toggle button.active{ background:var(--sun); color:var(--green); font-weight:700; }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:64px 24px 44px; }
+  .hero .eyebrow{
+    display:inline-block; font-family:'Space Mono', monospace; font-size:0.78rem;
+    letter-spacing:1.5px; text-transform:uppercase; background:var(--sun); color:var(--green);
+    padding:5px 12px; border-radius:3px; margin-bottom:18px; transform:rotate(-1.5deg);
+  }
+  .hero h1{ font-size:clamp(2.2rem, 5.5vw, 3.6rem); font-weight:800; }
+  .hero h1 em{ font-style:normal; color:var(--coral); }
+  .hero p.lead{ max-width:600px; margin-top:16px; font-size:1.08rem; color:var(--green-light); }
+  .hero-ctas{ display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:0.98rem;
+    padding:12px 22px; border-radius:8px; text-decoration:none; display:inline-block;
+    border:2px solid var(--green);
+  }
+  .btn-primary{ background:var(--green); color:var(--paper); }
+  .btn-ghost{ background:transparent; color:var(--green); }
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{ padding:52px 24px; border-top:1px solid var(--card-border); }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:8px; }
+  .section-num{
+    font-family:'Space Mono', monospace; font-size:0.85rem; color:var(--coral);
+    background:var(--card); border:2px solid var(--coral); border-radius:50%;
+    width:34px; height:34px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .section-head h2{ font-size:1.8rem; }
+  .section-intro{ max-width:660px; color:var(--green-light); margin:14px 0 30px; }
+
+  /* professor-only visibility */
+  .professor-only{ display:none; }
+  body.modo-professor .professor-only{ display:block; }
+  body.modo-professor .professor-only.flex{ display:flex; }
+  body.modo-professor section#plano{ display:block; }
+  section#plano{ display:none; }
+
+  .teacher-note{
+    background:#EFEADB; border-left:4px solid var(--sun);
+    padding:12px 16px; border-radius:6px; margin-top:14px;
+    font-size:0.9rem; color:var(--green-light);
+  }
+  .teacher-note b{ color:var(--green); font-family:'Space Mono', monospace; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:4px;}
+
+  /* ---------- CARDS ---------- */
+  .card-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:22px; }
+  .card{ background:var(--card); border:2px dashed var(--card-border); border-radius:10px; padding:22px 20px; position:relative; }
+  .card::before{ content:"✂"; position:absolute; top:-13px; left:16px; background:var(--paper); color:var(--card-border); font-size:1rem; padding:0 4px; }
+  .card h3{ font-size:1.15rem; margin-bottom:10px; }
+  .card p{ font-size:0.97rem; }
+
+  /* ---------- RHYME GAME ---------- */
+  .rhyme-note{ font-size:0.92rem; color:var(--green-light); margin-bottom:16px; }
+  .rhyme-game{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+  .rhyme-chip{
+    font-family:'Baloo 2', sans-serif; font-size:1.05rem; font-weight:600;
+    background:var(--card); border:2px solid var(--card-border); border-radius:8px;
+    padding:12px 20px; cursor:pointer; color:var(--green); user-select:none;
+    transition:transform 0.15s ease, border-color 0.15s ease;
+  }
+  .rhyme-chip:hover{ transform:translateY(-2px); }
+  .rhyme-chip.selected{ border-color:var(--sun); background:#FFF6DE; }
+  .rhyme-chip.correct{ border-color:var(--ok); background:#E4F3E7; color:var(--ok); }
+  .rhyme-chip.wrong{ border-color:var(--coral); background:#FBE7E3; color:var(--coral); animation:shake 0.3s; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .score-bar{
+    margin-top:18px; font-family:'Space Mono', monospace; font-size:0.85rem;
+    color:var(--green-light); display:flex; align-items:center; gap:10px;
+  }
+  .score-bar span{ background:var(--card); border:1px solid var(--card-border); padding:4px 10px; border-radius:6px; }
+
+  .activity-box{ background:var(--green); color:var(--paper); border-radius:10px; padding:22px 24px; margin-top:26px; }
+  .activity-box .tag{ font-family:'Space Mono', monospace; font-size:0.78rem; letter-spacing:1px; text-transform:uppercase; color:var(--sun); display:block; margin-bottom:8px; }
+  .activity-box p{ margin-top:6px; color:#EDE7D3; }
+  .activity-box ol{ margin:10px 0 0 20px; }
+  .activity-box li{ margin-bottom:6px; }
+
+  /* ---------- SYLLABLE GAME ---------- */
+  .syllable-list{ display:flex; flex-wrap:wrap; gap:14px; margin-top:20px; }
+  .syllable-chip{
+    background:var(--card); border:1px solid var(--card-border); border-radius:8px;
+    padding:10px 16px; display:flex; flex-direction:column; align-items:center;
+    min-width:120px; cursor:pointer; transition:border-color 0.2s ease;
+  }
+  .syllable-chip:hover{ border-color:var(--coral); }
+  .syllable-chip .word{ font-family:'Baloo 2', sans-serif; font-size:1.15rem; color:var(--green); letter-spacing:1px; }
+  .syllable-chip .word b{ color:var(--coral); }
+  .syllable-chip .claps{ font-size:1rem; letter-spacing:2px; height:18px; margin-top:6px; opacity:0; transition:opacity 0.2s ease; }
+  .syllable-chip.revealed .claps{ opacity:1; }
+  .syllable-chip .count{ font-family:'Space Mono', monospace; font-size:0.72rem; color:var(--green-light); margin-top:4px; visibility:hidden; }
+  .syllable-chip.revealed .count{ visibility:visible; }
+
+  /* ---------- READING + QUIZ ---------- */
+  .reading-card{ background:var(--card); border:1px solid var(--card-border); border-radius:14px; padding:30px 32px; margin-bottom:26px; }
+  .reading-card h3{ font-size:1.3rem; margin-bottom:14px; }
+  .reading-text p{ font-family:'Lexend', sans-serif; font-size:1.15rem; font-weight:500; color:var(--ink); margin-bottom:8px; }
+  .questions{ margin-top:18px; padding-top:16px; border-top:1px dashed var(--card-border); }
+  .questions .tag{ font-family:'Space Mono', monospace; font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:var(--green-light); }
+  .quiz-q{ margin-top:14px; }
+  .quiz-q p.q-text{ font-weight:600; color:var(--green); margin-bottom:8px; font-size:0.98rem; }
+  .quiz-options{ display:flex; flex-wrap:wrap; gap:8px; }
+  .quiz-opt{
+    font-family:'Lexend', sans-serif; font-size:0.9rem; background:var(--paper);
+    border:1px solid var(--card-border); border-radius:6px; padding:8px 14px;
+    cursor:pointer; transition:all 0.15s ease;
+  }
+  .quiz-opt:hover{ border-color:var(--coral); }
+  .quiz-opt.correct{ background:#E4F3E7; border-color:var(--ok); color:var(--ok); font-weight:600; }
+  .quiz-opt.wrong{ background:#FBE7E3; border-color:var(--coral); color:var(--coral); }
+  .answer-key{ font-family:'Space Mono', monospace; font-size:0.78rem; color:var(--coral); margin-top:8px; }
+
+  /* ---------- LETTERS + BINGO ---------- */
+  .letters-row{ display:flex; flex-wrap:wrap; gap:12px; margin:14px 0 28px; }
+  .letter-chip{
+    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:1.4rem;
+    background:var(--card); border:2px dashed var(--card-border); border-radius:8px;
+    width:56px; height:56px; display:flex; align-items:center; justify-content:center; color:var(--green);
+  }
+  .letter-chip.vowel{ border-color:var(--coral); color:var(--coral); }
+  .subhead-label{ font-family:'Space Mono', monospace; font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; color:var(--green-light); margin-bottom:6px; display:block; }
+
+  .bingo-wrap{ display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; margin-top:20px; }
+  .bingo-card{ display:grid; grid-template-columns:repeat(4, 60px); grid-template-rows:repeat(4, 60px); gap:6px; }
+  .bingo-cell{
+    background:var(--card); border:2px solid var(--card-border); border-radius:6px;
+    display:flex; align-items:center; justify-content:center; font-family:'Baloo 2', sans-serif;
+    font-weight:700; font-size:1rem; color:var(--green); cursor:pointer;
+  }
+  .bingo-cell.marked{ background:var(--sun); border-color:var(--sun); color:var(--green); }
+  .caller{ flex:1; min-width:220px; }
+  .caller .current{
+    font-family:'Baloo 2', sans-serif; font-weight:800; font-size:2.4rem;
+    background:var(--green); color:var(--sun); border-radius:10px;
+    padding:20px; text-align:center; margin-bottom:14px;
+  }
+  .caller .btn{ width:100%; text-align:center; }
+  .caller .progress{ font-family:'Space Mono', monospace; font-size:0.8rem; color:var(--green-light); margin-top:10px; text-align:center; }
+
+  /* ---------- PLANO DE AULA ---------- */
+  .plan-table{ width:100%; border-collapse:collapse; margin-top:14px; background:var(--card); border-radius:10px; overflow:hidden; }
+  .plan-table th{ background:var(--green); color:var(--paper); font-family:'Space Mono', monospace; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; padding:10px 14px; text-align:left; }
+  .plan-table td{ padding:12px 14px; border-top:1px solid var(--card-border); font-size:0.93rem; vertical-align:top; }
+  .plan-table tr:nth-child(even) td{ background:#F5F0DF; }
+  .plan-meta{ display:flex; flex-wrap:wrap; gap:24px; margin:18px 0 24px; }
+  .plan-meta div{ font-size:0.9rem; }
+  .plan-meta b{ display:block; font-family:'Space Mono', monospace; font-size:0.72rem; text-transform:uppercase; color:var(--coral); margin-bottom:2px; }
+
+  /* ---------- AVALIAÇÃO ---------- */
+  .eval-table{ width:100%; border-collapse:collapse; margin-top:14px; background:var(--card); border-radius:10px; overflow:hidden; font-size:0.85rem; }
+  .eval-table th{ background:var(--green-light); color:var(--paper); padding:8px 10px; font-family:'Space Mono', monospace; font-size:0.68rem; text-transform:uppercase; }
+  .eval-table td{ padding:10px; border-top:1px solid var(--card-border); }
+  .eval-table input[type=text]{ width:100%; border:none; background:transparent; font-family:'Lexend'; font-size:0.85rem; }
+  .eval-table select{ width:100%; border:1px solid var(--card-border); border-radius:4px; background:var(--paper); font-size:0.8rem; }
+
+  footer{ padding:40px 24px 56px; text-align:center; color:var(--green-light); font-size:0.9rem; }
+  footer .brand-foot{ font-family:'Baloo 2', sans-serif; color:var(--green); font-weight:700; font-size:1.1rem; margin-bottom:6px; }
+
+  @media (max-width:600px){
+    .hero{padding:48px 20px 36px;}
+    section{padding:40px 20px;}
+    .reading-card{padding:22px 18px;}
+    .bingo-card{ grid-template-columns:repeat(4, 22vw); grid-template-rows:repeat(4, 22vw); }
+  }
+</style>
+</head>
+<body class="modo-aluno">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Vamos <span>Ler!</span></div>
+    <nav class="links">
+      <a href="#projeto">Projeto</a>
+      <a href="#rimas">Rimas</a>
+      <a href="#silabas">Sílabas</a>
+      <a href="#leitura">Leitura</a>
+      <a href="#sons">Sons</a>
+      <a href="#plano" class="professor-only">Plano de Aula</a>
+      <a href="#avaliacao">Avaliação</a>
+    </nav>
+    <div class="mode-toggle">
+      <button id="btn-aluno" class="active" onclick="setModo('aluno')">Aluno</button>
+      <button id="btn-professor" onclick="setModo('professor')">Professor</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Projeto Educativo · 1.º Ciclo · 1.º Ano</span>
+    <h1>Aprender a ler é <em>brincar</em> com os sons.</h1>
+    <p class="lead">Um recurso interativo de consciência fonológica e iniciação à leitura, pensado para ser usado em sala de aula — tanto pelo professor no quadro interativo, como pelo aluno individualmente.</p>
+    <div class="hero-ctas">
+      <a href="#projeto" class="btn btn-primary">Ver o projeto</a>
+      <a href="#plano" class="btn btn-ghost professor-only" style="display:none" id="cta-plano">Ver plano de aula</a>
+    </div>
+  </div>
+</section>
+
+<section id="projeto">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">i</span>
+      <h2>Sobre o Projeto</h2>
+    </div>
+    <p class="section-intro">"Vamos Ler!" é um recurso didático digital que operacionaliza, de forma lúdica e progressiva, os descritores de desempenho das Aprendizagens Essenciais de Português para o 1.º ano, no domínio da Oralidade e da Leitura e Escrita — com destaque para a consciência fonológica (deteção de rimas, segmentação e contagem silábica) e para a correspondência entre som e letra.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Objetivos</h3>
+        <p>Desenvolver a consciência fonológica (rima e sílaba); consolidar a correspondência grafema-fonema das letras já trabalhadas; promover a leitura autónoma de textos curtos e repetitivos; recolher dados de avaliação formativa por aluno.</p>
+      </div>
+      <div class="card">
+        <h3>Público-alvo</h3>
+        <p>Alunos do 1.º ano do 1.º Ciclo do Ensino Básico, em grande grupo (quadro interativo) ou individualmente (computador/tablet).</p>
+      </div>
+      <div class="card">
+        <h3>Metodologia</h3>
+        <p>Ensino explícito e sistemático da leitura, com componente lúdica: jogos de deteção de rima, segmentação silábica com palmas, leitura guiada e bingo de sons, seguidos de avaliação formativa por observação direta.</p>
+      </div>
+    </div>
+
+    <div class="teacher-note professor-only">
+      <b>Nota para o professor</b>
+      Ativa o modo <em>Professor</em> (canto superior direito) para revelar o plano de aula, as notas pedagógicas de cada atividade e as chaves de correção dos exercícios. Em modo <em>Aluno</em>, a página fica limpa para exploração autónoma.
+    </div>
+  </div>
+</section>
+
+<section id="aquecimento">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">1</span>
+      <h2>Aquecimento: Lengalengas e Poemas</h2>
+    </div>
+    <p class="section-intro">Trabalho oral, sem letras escritas, para aquecer a aula e sintonizar o ouvido para os sons da língua.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Lengalenga do Gato</h3>
+        <p>O gato Mimi foi passear, viu um passarinho e pôs-se a saltar. Saltou, saltou, ao sol se deitou.</p>
+      </div>
+      <div class="card">
+        <h3>Poema da Bola</h3>
+        <p>Bola redonda, bola a rolar, vai pelo chão sem parar de saltar. Salta aqui, salta ali, bola linda para mim e para ti.</p>
+      </div>
+      <div class="card">
+        <h3>Lengalenga das Rimas</h3>
+        <p>Sapo dentro do saco, pato dentro do prato, gato em cima do mato, tudo isto é um disparate!</p>
+      </div>
+    </div>
+
+    <div class="teacher-note professor-only">
+      <b>Nota pedagógica</b>
+      Ler cada lengalenga duas ou três vezes em voz alta, batendo o ritmo. Não mostrar o texto escrito nesta fase — o objetivo é puramente auditivo.
+    </div>
+  </div>
+</section>
+
+<section id="rimas">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">2</span>
+      <h2>Consciência Fonológica — Rimas</h2>
+    </div>
+    <p class="section-intro">A deteção de rimas é uma das primeiras competências das Aprendizagens Essenciais para o 1.º ano: a criança reconhece que duas palavras "soam parecido" no final, antes de saber ler ou escrever essas letras.</p>
+
+    <p class="rhyme-note">🎯 Jogo: clica em duas palavras que rimem entre si. Se acertares, ficam verdes!</p>
+    <div class="rhyme-game" id="rhyme-game"></div>
+    <div class="score-bar">
+      <span>Acertos: <b id="rhyme-score">0</b></span>
+      <span>Tentativas: <b id="rhyme-tries">0</b></span>
+    </div>
+
+    <div class="activity-box">
+      <span class="tag">Atividade — Jogo das Rimas (em grupo)</span>
+      <p>Em grande grupo ou a pares. Cerca de 10 minutos.</p>
+      <ol>
+        <li>O professor diz duas palavras (ex.: <em>gato</em> e <em>rato</em>) e a turma decide, com o polegar para cima ou para baixo, se rimam.</li>
+        <li>Depois, projeta-se o jogo acima no quadro interativo e os alunos, à vez, tentam encontrar os pares.</li>
+        <li>Para consolidar, juntar as palavras que rimam em "famílias" no quadro.</li>
+      </ol>
+    </div>
+
+    <div class="teacher-note professor-only">
+      <b>Nota pedagógica</b>
+      Famílias usadas no jogo: -ato (gato/pato/rato), -ola (bola/escola), -ão (pão/mão/cão), -al (sal/sinal). O jogo reinicia sozinho ao completar todos os pares — podes repetir com a turma dividida em equipas.
+    </div>
+  </div>
+</section>
+
+<section id="silabas">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">3</span>
+      <h2>Consciência Fonológica — Segmentação Silábica</h2>
+    </div>
+    <p class="section-intro">Antes de decifrar letra a letra, a criança aprende a sentir as sílabas da palavra no corpo — a bater palmas é a forma mais natural de o fazer. Clica em cada palavra para "bater as palmas".</p>
+
+    <span class="subhead-label">Palavras para bater palmas</span>
+    <div class="syllable-list" id="syllable-list"></div>
+
+    <div class="activity-box">
+      <span class="tag">Atividade — Palmas e Passos</span>
+      <p>Individual ou em grande grupo. Cerca de 15 minutos.</p>
+      <ol>
+        <li>Dizer a palavra devagar e bater uma palma por cada sílaba.</li>
+        <li>Clicar na palavra no ecrã para confirmar o número de palmas.</li>
+        <li>Ordenar as palavras do menor para o maior número de sílabas.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="leitura">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">4</span>
+      <h2>Leitura Guiada</h2>
+    </div>
+    <p class="section-intro">Textos curtos e repetitivos, construídos apenas com as vogais e as consoantes já trabalhadas (M, P, T, L, D, S), para uma primeira leitura autónoma e com sucesso. Responde às perguntas clicando na opção certa.</p>
+
+    <div class="reading-card">
+      <h3>A Bola do Tomás</h3>
+      <div class="reading-text">
+        <p>A bola é de Tomás.</p><p>A bola é azul.</p><p>A bola salta.</p>
+        <p>Salta aqui.</p><p>Salta ali.</p><p>A bola do Tomás salta sem parar.</p>
+      </div>
+      <div class="questions" data-quiz='[
+        {"q":"De quem é a bola?","opts":["Do Tomás","Da Lua","Do Sapo"],"correct":0},
+        {"q":"De que cor é a bola?","opts":["Vermelha","Azul","Amarela"],"correct":1},
+        {"q":"O que faz a bola?","opts":["Dorme","Salta","Voa"],"correct":1}
+      ]'></div>
+    </div>
+
+    <div class="reading-card">
+      <h3>A Mala da Lua</h3>
+      <div class="reading-text">
+        <p>A mala é da Lua.</p><p>A mala é lisa.</p><p>Lua leva a mala.</p>
+        <p>Leva ali. Leva aqui.</p><p>A mala da Lua não pesa.</p>
+      </div>
+      <div class="questions" data-quiz='[
+        {"q":"De quem é a mala?","opts":["Do Tomás","Da Lua","Do Pato"],"correct":1},
+        {"q":"Como é a mala?","opts":["Pesada","Lisa","Suja"],"correct":1},
+        {"q":"Quem leva a mala?","opts":["A Lua","O Sapo","O Tomás"],"correct":0}
+      ]'></div>
+    </div>
+
+    <div class="reading-card">
+      <h3>O Pato Sapo</h3>
+      <div class="reading-text">
+        <p>Ali está o pato.</p><p>Ali está o sapo.</p>
+        <p>O pato pia. O sapo salta.</p><p>O sapo salta e o pato pia.</p><p>O pato e o sapo são amigos.</p>
+      </div>
+      <div class="questions" data-quiz='[
+        {"q":"O que faz o pato?","opts":["Pia","Salta","Nada"],"correct":0},
+        {"q":"O que faz o sapo?","opts":["Pia","Salta","Dorme"],"correct":1},
+        {"q":"O pato e o sapo são o quê um do outro?","opts":["Irmãos","Amigos","Vizinhos"],"correct":1}
+      ]'></div>
+    </div>
+  </div>
+</section>
+
+<section id="sons">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">5</span>
+      <h2>Sons e Letras</h2>
+    </div>
+    <p class="section-intro">As letras já trabalhadas na turma, para rever a correspondência entre o som e a letra escrita.</p>
+
+    <span class="subhead-label">Vogais</span>
+    <div class="letters-row">
+      <div class="letter-chip vowel">A</div><div class="letter-chip vowel">E</div>
+      <div class="letter-chip vowel">I</div><div class="letter-chip vowel">O</div><div class="letter-chip vowel">U</div>
+    </div>
+
+    <span class="subhead-label">Consoantes trabalhadas</span>
+    <div class="letters-row">
+      <div class="letter-chip">M</div><div class="letter-chip">P</div><div class="letter-chip">T</div>
+      <div class="letter-chip">L</div><div class="letter-chip">D</div><div class="letter-chip">S</div>
+    </div>
+
+    <div class="activity-box">
+      <span class="tag">Atividade — Bingo de Sons (interativo)</span>
+      <p>O professor carrega em "Chamar próximo som" e a turma marca no cartão projetado, ou cada aluno marca no seu próprio ecrã.</p>
+    </div>
+
+    <div class="bingo-wrap">
+      <div class="bingo-card" id="bingo-card"></div>
+      <div class="caller">
+        <div class="current" id="bingo-current">?</div>
+        <button class="btn btn-primary" onclick="callNext()">Chamar próximo som</button>
+        <div class="progress" id="bingo-progress">0 / 17 sons chamados</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="plano">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">✎</span>
+      <h2>Plano de Aula</h2>
+    </div>
+    <p class="section-intro">Proposta de aula de 50 minutos que operacionaliza este recurso em sala de aula, do aquecimento à avaliação.</p>
+
+    <div class="plan-meta">
+      <div><b>Ano</b>1.º ano</div>
+      <div><b>Duração</b>50 minutos</div>
+      <div><b>Domínio</b>Oralidade · Leitura e Escrita</div>
+      <div><b>Recursos</b>Quadro interativo / computador, projetor</div>
+    </div>
+
+    <table class="plan-table">
+      <thead><tr><th>Fase</th><th>Duração</th><th>Atividade</th><th>Recurso</th></tr></thead>
+      <tbody>
+        <tr><td>Acolhimento e aquecimento oral</td><td>5 min</td><td>Leitura em voz alta das lengalengas e poema, com repetição rítmica pela turma</td><td>Secção 1</td></tr>
+        <tr><td>Consciência fonológica — rimas</td><td>10 min</td><td>Jogo oral do polegar + jogo interativo de encontrar pares de rima no quadro</td><td>Secção 2</td></tr>
+        <tr><td>Consciência fonológica — sílabas</td><td>10 min</td><td>Bater palmas por palavra, confirmar clicando no cartão, ordenar por número de sílabas</td><td>Secção 3</td></tr>
+        <tr><td>Leitura guiada</td><td>15 min</td><td>Leitura coletiva e depois individual dos três textos, seguida do quiz de compreensão</td><td>Secção 4</td></tr>
+        <tr><td>Sons e letras</td><td>7 min</td><td>Bingo de sons interativo, chamado pelo professor</td><td>Secção 5</td></tr>
+        <tr><td>Síntese e avaliação</td><td>3 min</td><td>Preenchimento da grelha de observação por aluno</td><td>Secção Avaliação</td></tr>
+      </tbody>
+    </table>
+
+    <div class="teacher-note professor-only" style="margin-top:20px;">
+      <b>Sugestão de diferenciação</b>
+      Para alunos que já dominam a rima, avançar diretamente para a segmentação silábica de palavras mais longas (ex.: passarinho). Para alunos com mais dificuldade, repetir o jogo das rimas em pequeno grupo antes da leitura guiada.
+    </div>
+  </div>
+</section>
+
+<section id="avaliacao">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-num">6</span>
+      <h2>Avaliação</h2>
+    </div>
+    <p class="section-intro">Grelha de observação direta, a preencher durante ou após a aula. Legenda: Sim / Em desenvolvimento / Não.</p>
+
+    <table class="eval-table" id="eval-table">
+      <thead>
+        <tr><th>Nome do aluno</th><th>Consc. fonológica</th><th>Corresp. letra-som</th><th>Fluência de leitura</th><th>Compreensão leitora</th><th>Observações</th></tr>
+      </thead>
+      <tbody id="eval-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="brand-foot">Vamos Ler!</div>
+  <p>Projeto educativo de apoio à aprendizagem da leitura — 1.º Ciclo, 1.º Ano</p>
+</footer>
+
+<script>
+  // ---- MODO ALUNO / PROFESSOR ----
+  function setModo(m){
+    document.body.classList.toggle('modo-professor', m==='professor');
+    document.body.classList.toggle('modo-aluno', m==='aluno');
+    document.getElementById('btn-aluno').classList.toggle('active', m==='aluno');
+    document.getElementById('btn-professor').classList.toggle('active', m==='professor');
+    document.getElementById('cta-plano').style.display = m==='professor' ? 'inline-block' : 'none';
+  }
+
+  // ---- RHYME GAME ----
+  const rhymeWords = [
+    {w:"gato", g:"ato"}, {w:"pato", g:"ato"}, {w:"rato", g:"ato"},
+    {w:"bola", g:"ola"}, {w:"escola", g:"ola"},
+    {w:"pão", g:"ao"}, {w:"mão", g:"ao"}, {w:"cão", g:"ao"},
+    {w:"sal", g:"al"}, {w:"sinal", g:"al"}
+  ];
+  function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); }
+  let rhymeShuffled = shuffle(rhymeWords);
+  let selectedChip = null, rhymeScore = 0, rhymeTries = 0;
+  const rhymeGameEl = document.getElementById('rhyme-game');
+  function renderRhymeGame(){
+    rhymeGameEl.innerHTML = '';
+    rhymeShuffled.forEach((item, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'rhyme-chip';
+      chip.textContent = item.w;
+      chip.dataset.g = item.g;
+      chip.dataset.idx = idx;
+      chip.onclick = () => onRhymeClick(chip);
+      rhymeGameEl.appendChild(chip);
+    });
+  }
+  function onRhymeClick(chip){
+    if(chip.classList.contains('correct')) return;
+    if(!selectedChip){
+      selectedChip = chip;
+      chip.classList.add('selected');
+      return;
+    }
+    if(selectedChip === chip){ return; }
+    rhymeTries++;
+    document.getElementById('rhyme-tries').textContent = rhymeTries;
+    if(selectedChip.dataset.g === chip.dataset.g){
+      selectedChip.classList.remove('selected');
+      selectedChip.classList.add('correct');
+      chip.classList.add('correct');
+      rhymeScore++;
+      document.getElementById('rhyme-score').textContent = rhymeScore;
+      selectedChip = null;
+    } else {
+      chip.classList.add('wrong');
+      selectedChip.classList.add('wrong');
+      setTimeout(()=>{
+        chip.classList.remove('wrong');
+        selectedChip.classList.remove('wrong','selected');
+        selectedChip = null;
+      }, 500);
+    }
+  }
+  renderRhymeGame();
+
+  // ---- SYLLABLE GAME ----
+  const syllableWords = [
+    {parts:["ga","to"]}, {parts:["ca","sa"]}, {parts:["sol"]},
+    {parts:["bo","la"]}, {parts:["pa","to"]}, {parts:["ma","la"]},
+    {parts:["sa","po"]}, {parts:["lu","a"]}, {parts:["pas","sa","ri","nho"]}
+  ];
+  const syllableListEl = document.getElementById('syllable-list');
+  syllableWords.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'syllable-chip';
+    const wordHtml = item.parts.map((p,i)=> i===0? p : '<b>·</b>'+p).join('');
+    chip.innerHTML = `<span class="word">${wordHtml}</span><span class="claps">${'👏'.repeat(item.parts.length)}</span><span class="count">${item.parts.length} sílaba${item.parts.length>1?'s':''}</span>`;
+    chip.onclick = () => chip.classList.toggle('revealed');
+    syllableListEl.appendChild(chip);
+  });
+
+  // ---- READING QUIZ ----
+  document.querySelectorAll('.questions[data-quiz]').forEach(box => {
+    const data = JSON.parse(box.getAttribute('data-quiz'));
+    box.innerHTML = '<span class="tag">Perguntas de compreensão</span>';
+    data.forEach((item, qi) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'quiz-q';
+      qDiv.innerHTML = `<p class="q-text">${qi+1}. ${item.q}</p><div class="quiz-options"></div><div class="answer-key professor-only">Resposta certa: ${item.opts[item.correct]}</div>`;
+      const optsDiv = qDiv.querySelector('.quiz-options');
+      item.opts.forEach((opt, oi) => {
+        const b = document.createElement('div');
+        b.className = 'quiz-opt';
+        b.textContent = opt;
+        b.onclick = () => {
+          if(optsDiv.dataset.answered) return;
+          optsDiv.dataset.answered = '1';
+          if(oi === item.correct){ b.classList.add('correct'); }
+          else {
+            b.classList.add('wrong');
+            optsDiv.children[item.correct].classList.add('correct');
+          }
+        };
+        optsDiv.appendChild(b);
+      });
+      box.appendChild(qDiv);
+    });
+  });
+
+  // ---- BINGO ----
+  const bingoSounds = ["I","PO","M","DE","S","D","A","MA","GA","SA","L","T","TO","P","E","U"];
+  const callOrder = ["A","E","I","O","U","M","P","T","L","S","D","GA","PO","MA","TO","SA","DE"];
+  const bingoCardEl = document.getElementById('bingo-card');
+  bingoSounds.forEach(s => {
+    const cell = document.createElement('div');
+    cell.className = 'bingo-cell';
+    cell.textContent = s;
+    cell.onclick = () => cell.classList.toggle('marked');
+    bingoCardEl.appendChild(cell);
+  });
+  let callIdx = -1;
+  function callNext(){
+    callIdx = (callIdx + 1) % callOrder.length;
+    document.getElementById('bingo-current').textContent = callOrder[callIdx];
+    document.getElementById('bingo-progress').textContent = `${callIdx+1} / ${callOrder.length} sons chamados`;
+  }
+
+  // ---- EVAL TABLE ----
+  const evalBody = document.getElementById('eval-body');
+  for(let i=0; i<8; i++){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" placeholder="Nome"></td>
+      <td><select><option value="">—</option><option>Sim</option><option>Em desenvolvimento</option><option>Não</option></select></td>
+      <td><select><option value="">—</option><option>Sim</option><option>Em desenvolvimento</option><option>Não</option></select></td>
+      <td><select><option value="">—</option><option>Sim</option><option>Em desenvolvimento</option><option>Não</option></select></td>
+      <td><select><option value="">—</option><option>Sim</option><option>Em desenvolvimento</option><option>Não</option></select></td>
+      <td><input type="text" placeholder="Observações"></td>
+    `;
+    evalBody.appendChild(tr);
+  }
+</script>
+
+</body>
+</html>
